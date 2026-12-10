@@ -132,6 +132,7 @@ fn build_state(cfg: Config) -> Result<ServerState, ServerStateBuilderError> {
         .time_world(cfg.world.time.into())
         .lock_time(cfg.world.experimental.lock_time)
         .description_text(&cfg.server_list.message_of_the_day)
+        .server_brand(cfg.server_brand.clone())
         .welcome_message(&cfg.welcome_message)
         .action_bar(&cfg.action_bar)?
         .max_players(cfg.server_list.max_players)

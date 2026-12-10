@@ -3,7 +3,6 @@ use crate::server::batch::Batch;
 use crate::server::client_state::ClientState;
 use crate::server::packet_handler::{PacketHandler, PacketHandlerError};
 use crate::server::packet_registry::PacketRegistry;
-use crate::server_brand::SERVER_BRAND;
 use crate::server_state::ServerState;
 use minecraft_packets::configuration::client_bound_known_packs_packet::ClientBoundKnownPacksPacket;
 use minecraft_packets::configuration::configuration_client_bound_plugin_message_packet::ConfigurationClientBoundPluginMessagePacket;
@@ -22,13 +21,13 @@ impl PacketHandler for LoginAcknowledgedPacket {
     fn handle(
         &self,
         client_state: &mut ClientState,
-        _server_state: &ServerState,
+        server_state: &ServerState,
     ) -> Result<Batch, PacketHandlerError> {
         let mut batch = Batch::new();
         let protocol_version = client_state.protocol_version();
         if protocol_version.supports_configuration_state() {
             client_state.set_keep_alive_should_enable();
-            send_configuration_packets(&mut batch, protocol_version)?;
+            send_configuration_packets(&mut batch, protocol_version, server_state.server_brand())?;
             Ok(batch)
         } else {
             Err(PacketHandlerError::invalid_state(
@@ -60,11 +59,12 @@ impl PacketHandler for ServerBoundKnownPacksPacket {
 fn send_configuration_packets(
     batch: &mut Batch,
     protocol_version: ProtocolVersion,
+    brand: &str,
 ) -> Result<(), PacketHandlerError> {
     batch.queue_both_state_change(State::Configuration);
 
     // Send Server Brand
-    let packet = ConfigurationClientBoundPluginMessagePacket::brand(SERVER_BRAND);
+    let packet = ConfigurationClientBoundPluginMessagePacket::brand(brand);
     batch.queue(|| PacketRegistry::ConfigurationClientBoundPluginMessage(packet));
 
     if protocol_version.is_after_inclusive(ProtocolVersion::V1_20_5) {
@@ -171,6 +171,7 @@ fn send_post_known_packs_configuration_packets(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::server_brand::SERVER_BRAND;
     use futures::StreamExt;
     use minecraft_protocol::prelude::{Direction, ProtocolVersion};
 
@@ -230,7 +231,7 @@ mod tests {
         let mut batch = Batch::new();
 
         // When
-        send_configuration_packets(&mut batch, ProtocolVersion::V1_20_2).unwrap();
+        send_configuration_packets(&mut batch, ProtocolVersion::V1_20_2, SERVER_BRAND).unwrap();
         let mut batch = batch.into_stream();
 
         // Then
@@ -258,7 +259,7 @@ mod tests {
         let mut batch = Batch::new();
 
         // When
-        send_configuration_packets(&mut batch, ProtocolVersion::V1_20_5).unwrap();
+        send_configuration_packets(&mut batch, ProtocolVersion::V1_20_5, SERVER_BRAND).unwrap();
         let mut batch = batch.into_stream();
 
         // Then

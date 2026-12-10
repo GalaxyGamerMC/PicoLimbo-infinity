@@ -28,11 +28,12 @@ PicoLimbo currently supports a **subset** of MiniMessage features:
 
 ### ✅ Supported
 - **Colors** - All standard Minecraft colors
+- **Custom colors** - `<#ec5a77>`, `<color:#ec5a77>` or `<c:#ec5a77>` (1.16+; older clients get the closest classic color)
 - **Formatting** - `<bold>`, `<italic>`, `<underlined>`, `<strikethrough>` and `<obfuscated>`
 - **New lines** - `<newline>`
 
 ### ❌ Not Yet Supported
-- Gradients and custom colors
+- Gradients
 - Hover events
 - Click events
 - Custom fonts

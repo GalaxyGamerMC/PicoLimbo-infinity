@@ -28,37 +28,53 @@ pub enum MiniMessageError {
     },
 }
 
+/// Custom colors: `<#rrggbb>`, `<color:#rrggbb>` or `<c:#rrggbb>`. Returns the color as `#rrggbb` (lowercase).
+fn hex_color(tag: &str) -> Option<String> {
+    let hex = tag
+        .strip_prefix("color:")
+        .or_else(|| tag.strip_prefix("colour:"))
+        .or_else(|| tag.strip_prefix("c:"))
+        .unwrap_or(tag);
+    let digits = hex.strip_prefix('#')?;
+    if digits.len() == 6 && digits.chars().all(|c| c.is_ascii_hexdigit()) {
+        Some(format!("#{}", digits.to_ascii_lowercase()))
+    } else {
+        None
+    }
+}
+
 fn is_styling_tag(tag: &str) -> bool {
-    matches!(
-        tag,
-        "black"
-            | "dark_blue"
-            | "dark_green"
-            | "dark_aqua"
-            | "dark_red"
-            | "dark_purple"
-            | "gold"
-            | "gray"
-            | "dark_gray"
-            | "blue"
-            | "green"
-            | "aqua"
-            | "red"
-            | "light_purple"
-            | "yellow"
-            | "white"
-            | "bold"
-            | "b"
-            | "italic"
-            | "i"
-            | "em"
-            | "underlined"
-            | "u"
-            | "strikethrough"
-            | "st"
-            | "obfuscated"
-            | "obf"
-    )
+    hex_color(tag).is_some()
+        || matches!(
+            tag,
+            "black"
+                | "dark_blue"
+                | "dark_green"
+                | "dark_aqua"
+                | "dark_red"
+                | "dark_purple"
+                | "gold"
+                | "gray"
+                | "dark_gray"
+                | "blue"
+                | "green"
+                | "aqua"
+                | "red"
+                | "light_purple"
+                | "yellow"
+                | "white"
+                | "bold"
+                | "b"
+                | "italic"
+                | "i"
+                | "em"
+                | "underlined"
+                | "u"
+                | "strikethrough"
+                | "st"
+                | "obfuscated"
+                | "obf"
+        )
 }
 
 pub fn parse_mini_message(input: &str) -> Result<Component, MiniMessageError> {
@@ -106,7 +122,11 @@ pub fn parse_mini_message(input: &str) -> Result<Component, MiniMessageError> {
                         "underlined" | "u" => new_style.underlined = true,
                         "strikethrough" | "st" => new_style.strikethrough = true,
                         "obfuscated" | "obf" => new_style.obfuscated = true,
-                        _ => {}
+                        other => {
+                            if let Some(color) = hex_color(other) {
+                                new_style.color = Some(color);
+                            }
+                        }
                     }
                     style_stack.push(new_style);
                 }

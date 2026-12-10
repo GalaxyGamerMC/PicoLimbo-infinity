@@ -43,6 +43,9 @@ pub struct Config {
     /// Use 0.0.0.0 to listen on all network interfaces.
     pub bind: String,
 
+    /// Server brand shown to the client (F3 debug screen, 1.13+).
+    pub server_brand: String,
+
     pub forwarding: ForwardingConfig,
 
     pub floodgate: FloodgateConfig,
@@ -88,6 +91,7 @@ impl Default for Config {
     fn default() -> Self {
         Self {
             bind: "0.0.0.0:25565".into(),
+            server_brand: crate::server_brand::SERVER_BRAND.into(),
             server_list: ServerListConfig::default(),
             connection: ConnectionConfig::default(),
             welcome_message: "Welcome to PicoLimbo!".into(),

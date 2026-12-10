@@ -131,9 +131,15 @@ pub struct ServerState {
     fly: Fly,
     server_commands: ServerCommands,
     keep_alive_interval_secs: u64,
+    server_brand: String,
 }
 
 impl ServerState {
+    /// Marca del server que se le manda al cliente (pantalla F3).
+    pub fn server_brand(&self) -> &str {
+        &self.server_brand
+    }
+
     /// Start building a new `ServerState`.
     pub fn builder() -> ServerStateBuilder {
         ServerStateBuilder::default()
@@ -336,6 +342,7 @@ pub struct ServerStateBuilder {
     accept_transfers: bool,
     server_commands: ServerCommands,
     keep_alive_interval_secs: Option<u64>,
+    server_brand: Option<String>,
 }
 
 #[derive(Debug, Error)]
@@ -502,6 +509,16 @@ impl ServerStateBuilder {
 
     /// Set the keep-alive interval, in seconds, for clients on 1.8+.
     /// Defaults to 15 (vanilla) when this method is not called.
+    pub fn server_brand<S: Into<String>>(&mut self, brand: S) -> &mut Self {
+        let brand = brand.into();
+        self.server_brand = if brand.trim().is_empty() {
+            None
+        } else {
+            Some(brand)
+        };
+        self
+    }
+
     pub const fn keep_alive_interval_secs(&mut self, secs: u64) -> &mut Self {
         self.keep_alive_interval_secs = Some(secs);
         self
@@ -672,6 +689,9 @@ impl ServerStateBuilder {
             accept_transfers: self.accept_transfers,
             server_commands: self.server_commands,
             keep_alive_interval_secs: self.keep_alive_interval_secs.unwrap_or(15),
+            server_brand: self
+                .server_brand
+                .unwrap_or_else(|| crate::server_brand::SERVER_BRAND.to_string()),
         })
     }
 }

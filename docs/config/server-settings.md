@@ -12,6 +12,16 @@ bind = "0.0.0.0:25565"
 ```
 :::
 
+## Server Brand
+
+Name shown as the server brand in the client's debug screen (F3), 1.13+.
+
+:::code-group
+```toml [server.toml]
+server_brand = "Infinity SMP"
+```
+:::
+
 ## Welcome Message
 
 Welcome message displayed to players after joining.
